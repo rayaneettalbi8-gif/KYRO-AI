@@ -2,42 +2,276 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KYRO AI</title>
 <style>
+:root {
+  --bg:#212121;--side:#171717;--panel:#303030;
+  --text:#f5f5f5;--muted:#a1a1aa;--accent:#9b83ff;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#10111a;color:white;font-family:Arial,sans-serif;display:flex;min-height:100vh}
-aside{width:250px;background:#171925;padding:25px}
-.logo{font-size:27px;font-weight:bold;color:#a78bfa}
-main{flex:1;padding:35px;display:flex;flex-direction:column;align-items:center}
-h1{margin-top:70px;font-size:42px}
-p{color:#aaa}
-.chat{width:min(750px,95%);margin-top:45px}
-textarea{width:100%;height:110px;background:#202333;color:white;border:1px solid #444;border-radius:15px;padding:18px;font-size:16px}
-button{background:#8b5cf6;color:white;border:0;padding:14px 24px;border-radius:12px;cursor:pointer;margin-top:12px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;height:100vh;overflow:hidden}
+button{cursor:pointer;font:inherit;color:inherit}
+.app{display:flex;height:100vh}
+.sidebar{width:265px;background:var(--side);padding:18px 12px;display:flex;flex-direction:column;flex-shrink:0}
+.brand{padding:8px 12px 24px}
+.brand-name{font-size:23px;font-weight:800;letter-spacing:-1px}
+.brand-sub{font-size:11px;color:var(--muted);margin-top:5px}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav button,.project-btn{border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:9px;font-size:14px;color:#ddd}
+.nav button:hover,.project-btn:hover{background:#292929}
+.nav button.active{background:#303030}
+.section-title{font-size:11px;color:#858585;padding:22px 12px 8px;text-transform:uppercase;letter-spacing:1px}
+.history{overflow:auto;flex:1}
+.history button{display:block;width:100%;border:0;background:transparent;color:#ccc;text-align:left;padding:9px 12px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.history button:hover{background:#292929}
+.profile{border-top:1px solid #333;padding:13px 5px 0;display:flex;align-items:center;gap:10px}
+.avatar{width:35px;height:35px;border-radius:50%;background:#8065df;display:grid;place-items:center;font-weight:bold}
+.profile-info{flex:1;min-width:0}
+.profile-name{font-size:13px;font-weight:600}
+.plan{font-size:11px;color:var(--muted);margin-top:3px}
+.profile button{background:none;border:0;color:#aaa;font-size:18px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.topbar{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.top-left{font-weight:600;font-size:15px}
+.top-actions{display:flex;gap:9px}
+.top-actions button{border:1px solid #444;background:transparent;border-radius:20px;padding:9px 14px;font-size:12px}
+.top-actions .offer{background:#eee;color:#222;border-color:#eee;font-weight:600}
+.content{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:35px 20px 25px}
+.welcome{text-align:center;margin:auto 0 24px}
+.welcome h1{font-size:34px;letter-spacing:-1.5px;margin:0 0 12px}
+.welcome p{color:var(--muted);font-size:14px}
+.chat-area{width:min(780px,100%);margin-top:auto}
+.messages{width:100%;display:flex;flex-direction:column;gap:22px;margin-bottom:24px}
+.message{max-width:85%;padding:13px 17px;border-radius:18px;font-size:15px;line-height:1.6;white-space:pre-wrap}
+.message.user{align-self:flex-end;background:#343434}
+.message.bot{align-self:flex-start;background:transparent;padding-left:4px}
+.composer{background:#303030;border:1px solid #484848;border-radius:24px;padding:13px 15px;box-shadow:0 8px 35px #0002}
+textarea{width:100%;background:transparent;color:white;border:0;outline:0;resize:none;font:15px Arial;min-height:55px;max-height:180px;padding:7px}
+textarea::placeholder{color:#aaa}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between}
+.tools{display:flex;gap:7px}
+.tools button{background:transparent;border:0;color:#bbb;border-radius:50%;width:35px;height:35px;font-size:18px}
+.tools button:hover{background:#454545}
+.send{background:#eee!important;color:#222!important;font-size:17px!important;font-weight:bold}
+.disclaimer{text-align:center;color:#888;font-size:11px;margin:12px}
+.empty{color:#aaa;text-align:center;font-size:14px;padding:30px}
+.page{width:min(900px,100%);display:none}
+.page h1{font-size:28px}
+.page p{color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:25px}
+.tile{background:#2c2c2c;border:1px solid #414141;border-radius:15px;padding:20px;min-height:100px}
+.tile strong{display:block;margin-bottom:9px}
+.tile span{font-size:12px;color:#aaa}
+.admin-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.admin-list button{background:#2c2c2c;border:1px solid #444;padding:15px;text-align:left;border-radius:10px}
+.admin-list button:hover{border-color:var(--accent)}
+.mobile-menu{display:none}
+@media(max-width:700px){
+.sidebar{position:absolute;z-index:5;left:-270px;top:0;bottom:0;transition:.2s}
+.sidebar.open{left:0}
+.mobile-menu{display:block;background:transparent;border:0;font-size:20px}
+.topbar{padding:0 12px}
+.top-actions button{padding:8px;font-size:11px}
+.welcome h1{font-size:27px}
+}
 </style>
 </head>
 <body>
-<aside>
-<div class="logo">KYRO AI</div>
-<p>L'intelligence artificielle 2</p>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-name">✦ KYRO AI</div>
+    <div class="brand-sub">L'intelligence artificielle du futur créée par Rayane Ettalbi</div>
+  </div>
+  <nav class="nav">
+    <button class="active" onclick="newChat()">＋ Nouveau chat</button>
+    <button onclick="showPage('Images')">▧ Images</button>
+    <button onclick="showPage('Bibliothèque')">▤ Bibliothèque</button>
+    <button onclick="showPage('Plugins')">⊞ Plugins</button>
+    <button onclick="showPage('Projets')">▰ Projets</button>
+  </nav>
+  <div class="section-title">Épinglés</div>
+  <div class="history" id="pinned"><div class="empty">Aucun élément épinglé</div></div>
+  <div class="section-title">Récents</div>
+  <div class="history" id="history"><div class="empty">Tes conversations apparaîtront ici</div></div>
+  <div class="profile">
+    <div class="avatar" id="avatar">R</div>
+    <div class="profile-info">
+      <div class="profile-name" id="profileName">Utilisateur</div>
+      <div class="plan">Forfait Gratuit</div>
+    </div>
+    <button title="Administration" onclick="showPage('Administration')">⚙</button>
+  </div>
 </aside>
-<main>
-<h1>Bienvenue sur KYRO AI</h1>
-<p>Votre intelligence artificielle personnelle.</p>
-<div class="chat">
-<textarea id="message" placeholder="Pose ta question à KYRO..."></textarea>
-<button onclick="sendMessage()">Envoyer</button>
-<div id="answer"></div>
-</div>
+
+<main class="main">
+  <header class="topbar">
+    <div class="top-left">
+      <button class="mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      KYRO AI <span style="color:#aaa;font-weight:400">⌄</span>
+    </div>
+    <div class="top-actions">
+      <button onclick="sharePage()">↗ Partager</button>
+      <button class="offer" onclick="alert('Le forfait Gratuit est actuellement disponible.')">Profiter de l'offre</button>
+    </div>
+  </header>
+
+  <section class="content">
+    <div class="welcome" id="welcome">
+      <h1>Que veux-tu faire aujourd'hui ?</h1>
+      <p>Pose une question, imagine, crée et découvre avec KYRO AI.</p>
+    </div>
+
+    <div class="page" id="page">
+      <h1 id="pageTitle"></h1>
+      <p id="pageDescription"></p>
+      <div id="pageContent"></div>
+    </div>
+
+    <div class="chat-area" id="chatArea">
+      <div class="messages" id="messages"></div>
+      <div class="composer">
+        <textarea id="prompt" placeholder="Écris un message à KYRO AI..." rows="2"></textarea>
+        <div class="composer-bottom">
+          <div class="tools">
+            <button title="Ajouter un fichier" onclick="alert('Ajout de fichiers : bientôt disponible.')">＋</button>
+            <button title="Images" onclick="showPage('Images')">▧</button>
+            <button title="Microphone" onclick="voiceInput()">🎙</button>
+          </div>
+          <button class="tools send" onclick="sendMessage()">↑</button>
+        </div>
+      </div>
+      <div class="disclaimer">KYRO AI peut faire des erreurs. Vérifie les informations importantes.</div>
+    </div>
+  </section>
 </main>
+</div>
+
 <script>
-function sendMessage(){
-const message=document.getElementById('message').value.trim();
-if(!message)return;
-document.getElementById('answer').innerHTML=
-'<p>Message reçu : '+message.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</p>';
+let conversations=[];
+let current=[];
+let currentTitle="";
+
+function saveHistory(){
+  localStorage.setItem("kyro_history",JSON.stringify(conversations));
+  renderHistory();
 }
+function renderHistory(){
+  const box=document.getElementById("history");
+  box.innerHTML="";
+  if(!conversations.length){box.innerHTML='<div class="empty">Tes conversations apparaîtront ici</div>';return;}
+  conversations.slice().reverse().forEach((c,i)=>{
+    const b=document.createElement("button");
+    b.textContent=c.title;
+    b.onclick=()=>loadConversation(conversations.length-1-i);
+    box.appendChild(b);
+  });
+}
+function newChat(){
+  current=[];currentTitle="";
+  document.getElementById("messages").innerHTML="";
+  document.getElementById("welcome").style.display="block";
+  document.getElementById("page").style.display="none";
+  document.getElementById("chatArea").style.display="block";
+  document.getElementById("prompt").value="";
+}
+function loadConversation(i){
+  current=conversations[i].messages;
+  currentTitle=conversations[i].title;
+  document.getElementById("messages").innerHTML="";
+  current.forEach(m=>addBubble(m.text,m.role));
+  document.getElementById("welcome").style.display="none";
+  document.getElementById("page").style.display="none";
+  document.getElementById("chatArea").style.display="block";
+}
+function addBubble(text,role){
+  const d=document.createElement("div");
+  d.className="message "+role;
+  d.textContent=text;
+  document.getElementById("messages").appendChild(d);
+}
+function sendMessage(){
+  const input=document.getElementById("prompt");
+  const text=input.value.trim();
+  if(!text)return;
+  document.getElementById("welcome").style.display="none";
+  document.getElementById("page").style.display="none";
+  document.getElementById("chatArea").style.display="block";
+  addBubble(text,"user");
+  current.push({text,role:"user"});
+  if(!currentTitle)currentTitle=text.slice(0,35);
+  input.value="";
+  const reply="Bonjour ! Je suis KYRO AI. Ton interface est prête. Pour que je puisse répondre intelligemment à tes questions, il faudra ensuite connecter un véritable moteur d'intelligence artificielle à un serveur sécurisé.";
+  setTimeout(()=>{
+    addBubble(reply,"bot");
+    current.push({text:reply,role:"bot"});
+    const old=conversations.findIndex(c=>c.title===currentTitle);
+    if(old>=0)conversations[old].messages=current;
+    else conversations.push({title:currentTitle,messages:current});
+    saveHistory();
+  },500);
+}
+document.getElementById("prompt").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}
+});
+function showPage(name){
+  document.getElementById("welcome").style.display="none";
+  document.getElementById("chatArea").style.display="none";
+  const page=document.getElementById("page");
+  page.style.display="block";
+  document.getElementById("pageTitle").textContent=name;
+  const desc=document.getElementById("pageDescription");
+  const content=document.getElementById("pageContent");
+  content.innerHTML="";
+  if(name==="Administration"){
+    desc.textContent="Centre de contrôle KYRO AI — aperçu de l'administration.";
+    const categories=["Vue d'ensemble","Utilisateurs","Administrateurs","Rôles et permissions","Bannissements","Sessions","Journaux d'activité","Sécurité","Connexion serveur","État du serveur","Base de données","Modèles IA","Accès aux modèles","Fournisseur IA","Clés API","Limites et quotas","Conversations","Inscription et connexion","Apparence globale","Sauvegardes et restauration"];
+    const grid=document.createElement("div");grid.className="admin-list";
+    categories.forEach((v,i)=>{
+      const b=document.createElement("button");
+      b.textContent=(i+1)+". "+v;
+      b.onclick=()=>alert(v+" : panneau d'administration à connecter au serveur.");
+      grid.appendChild(b);
+    });
+    content.appendChild(grid);
+  }else{
+    desc.textContent="Ton espace "+name+" de KYRO AI.";
+    const grid=document.createElement("div");grid.className="tiles";
+    const info={
+      "Images":["Créer une image","Tes créations","Galerie"],
+      "Bibliothèque":["Fichiers","Documents","Éléments enregistrés"],
+      "Plugins":["Découvrir les plugins","Mes plugins","Paramètres"],
+      "Projets":["Nouveau projet","Mes projets","Projets partagés"]
+    }[name]||["Paramètres","Mon compte","Préférences"];
+    info.forEach(v=>{
+      const d=document.createElement("div");d.className="tile";
+      d.innerHTML="<strong></strong><span>Disponible dans ton espace KYRO AI</span>";
+      d.querySelector("strong").textContent=v;
+      grid.appendChild(d);
+    });
+    content.appendChild(grid);
+  }
+}
+function voiceInput(){
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRecognition){alert("La saisie vocale n'est pas prise en charge par ce navigateur.");return;}
+  const recognition=new SpeechRecognition();
+  recognition.lang="fr-FR";
+  recognition.onresult=e=>{
+    document.getElementById("prompt").value+=e.results[0][0].transcript;
+  };
+  recognition.start();
+}
+function sharePage(){
+  if(navigator.share)navigator.share({title:"KYRO AI",url:location.href});
+  else if(navigator.clipboard)navigator.clipboard.writeText(location.href).then(()=>alert("Lien copié !"));
+  else alert("Copie l'adresse du site dans la barre du navigateur.");
+}
+document.getElementById("profileName").textContent=localStorage.getItem("kyro_name")||"Utilisateur";
+document.getElementById("avatar").textContent=(document.getElementById("profileName").textContent[0]||"U").toUpperCase();
+try{conversations=JSON.parse(localStorage.getItem("kyro_history")||"[]");}catch(e){conversations=[];}
+renderHistory();
 </script>
 </body>
 </html>
